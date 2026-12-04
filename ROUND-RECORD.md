@@ -999,3 +999,33 @@
   typed in the editor and which came from chat.** That is deliberate (both are
   the person's), but `/translate` cannot tell the editor answers were never
   reviewed by a second person either.
+
+## 2026-12-04 — A big box in the chat, not a trip to a file
+
+### What I did
+- **`asking.md` is simpler.** One question at a time, and nothing in the message
+  but the question. A free-text question is a form in the chat (the Claude app's
+  inline form) holding only the question and one large text box, with a short
+  example as its placeholder. Tools without forms get a three-line "Your turn"
+  card. Choices are unchanged: the tool's question prompt, or a lettered list.
+- **The editor hand-off is gone.** Asking people to open the brief, write under
+  headings and say "done" was more work than the question it replaced. `repos.md`
+  and `product.md` no longer mention it, and answers are `> drafted` as before,
+  because the AI writes them into the file.
+- **Budgets came down:** `asking.md` 350 → 275 (it is ~260), `repos.md` 820 → 800.
+- **Docs:** the reasons in the procedures README, and `HOW-TO-USE.md`.
+
+### What I could not do  (and what you would need to tell me)
+- **Only the Claude desktop app has the inline form.** The Claude Code CLI and
+  other agents fall back to the card in chat, where the box is the normal
+  message box.
+- **Not seen in a live `/multi-repo:setup` run yet.** I showed a preview of the
+  form in this session; whether a fresh session uses it is for a real run.
+
+### Debt I left behind
+- **The procedure names one app's widget in prose ("the inline form widget").**
+  If the app renames it, the agent falls back to the card, which still works but
+  loses the big box. Nothing tests for it, because nothing can without the app.
+
+- **The previous round's debt about unmarked editor answers no longer applies:**
+  every answer is written by the AI and marked `> drafted`.

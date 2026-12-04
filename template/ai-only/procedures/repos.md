@@ -15,14 +15,13 @@ person's acceptance makes them the project's.** Never sign, never set `filled`.
 - Ask who is answering: Product, Developer, QA, or all of them. Each section
   belongs to its owner (all of them owns every one). For anyone else, list that
   section's questions in the file, unanswered.
-- Ask as in [asking.md](asking.md): choices one card at a time, free text in
-  the editor. Skip what the brief already answers.
+- Ask as in [asking.md](asking.md), one question at a time. Skip what the
+  brief already answers.
 
 ## 1. Product: Part 1, if chosen
 
 `purpose`, `problem`, `users` (what each wants to get done), `deliverables` (in
-order, each with what makes it done), in the editor. Never propose how it is
-built.
+order, each with what makes it done). Never propose how it is built.
 
 ## 2. Technical: Part 2
 
@@ -51,8 +50,7 @@ Write no test rows. Never touch `qa/signoff.md` or a review's status.
 
 ## 4. Draft
 
-- Under each answer you write from the chat:
-  `> drafted · from the conversation on <date>`.
+- Under each answer: `> drafted · from the conversation on <date>`.
 - Part 1 not asked and blank: draft only what the person actually said, as
   `> drafted · guessed · from the conversation`. Leave the rest empty with
   `> drafted · could not tell`. Never draft `users` or `deliverables` nobody said.

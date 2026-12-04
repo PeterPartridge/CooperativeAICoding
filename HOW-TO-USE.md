@@ -69,10 +69,10 @@ mirroring your folders.
    (installing it: [`INSTALL.md`](INSTALL.md)). Run `/multi-repo:setup` and pick
    the sections: technical is always asked; add the Product brief, QA setup, or
    both. Each section is its owner's: a question for somebody else is listed for
-   them, not answered. Every question ends the message as a **Your turn** card:
-   choices are clickable, and longer answers go straight into the brief in your
-   editor (write under each heading, save, say "done"). `/product` and `/draft`
-   ask the same way. It drafts `platforms`, `repo-structure` and `solutions`
+   them, not answered. Questions come one at a time with nothing else around
+   them: choices are clickable, and in the Claude desktop app a free-text
+   question is a form in the chat with one big box to write in. `/product` and
+   `/draft` ask the same way. It drafts `platforms`, `repo-structure` and `solutions`
    (Part 1 too, if asked), writes QA's choices above the table in
    `qa/regression.md`, and creates each solution's folder with a blank
    `application-spec.json`. Technical only, with a blank brief? It drafts one

@@ -210,15 +210,14 @@ token budget per procedure; it may only come down.
 - **One way to ask, shared.** `/product`, `/draft` and the multi-repo setup all
   ask people questions. Three copies of how to ask is the point where the house
   rule moves it into one place, and people see the same thing every time.
-- **A card, last in the message.** A question buried after a paragraph of
-  reasons reads as more explanation, and people miss that it is their turn.
+- **Only the question.** A question buried after a paragraph of reasons reads
+  as more explanation, and people miss that it is their turn.
 - **Clickable choices where the tool has them.** Picking an option is an answer
   already; the letter list is the fallback for tools without a question prompt.
-- **Paragraphs in an editor.** A purpose, the users, the deliverables: these are
-  paragraphs, and a chat box is a poor place to write them. The brief already
-  has a heading for each, so the file is the form.
-- **What a person writes is theirs.** `> drafted` marks the AI's words; a person
-  typing in the file needs no marker, the same as filling in the form by hand.
+- **A big box in the chat for free text.** A purpose, the users, the
+  deliverables are paragraphs. Sending people off to a file to write them was
+  tried, and was more work than the question; a form in the chat with one large
+  box keeps them where they are. Tools without forms get a "Your turn" card.
 
 ### repos
 
