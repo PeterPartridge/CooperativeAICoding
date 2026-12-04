@@ -1206,3 +1206,27 @@
 ### Debt I left behind
 - **Enter mid-text adds its line at the end, not at the cursor.** The plugin is
   told the text, not where the cursor is, so it cannot do better.
+
+## 2026-12-04 — Shift+Enter for a new line; Enter does nothing
+
+### What I did
+- **Undid Enter-adds-a-new-line.** In use, the line was added but the cursor
+  stayed where it was, and the "new line" label beside the box read as a button.
+  Now Enter neither sends nor changes the text, the label beside the box is
+  empty, and a dim line under the box says "Shift+Enter for a new line": the
+  box's own new-line key, which moves the cursor with it. Only Send sends.
+- **Test:** Enter leaves the text exactly as typed and sends nothing; the label
+  is empty; the Shift+Enter hint shows. Making Enter change the text failed it.
+  Ten plugin tests pass.
+- **Docs:** `INSTALL.md` and `HOW-TO-USE.md`.
+
+### What I could not do  (and what you would need to tell me)
+- **Whether an empty label hides the Enter hint in the app.** The test proves
+  the label is empty; if the app still draws something beside the box, tell me
+  what it shows.
+- **That Shift+Enter is the new-line key in every app.** It is in the Claude
+  desktop app's prompt box, which the box follows; a terminal may use another.
+
+### Debt I left behind
+- The previous round's debt (Enter adds its line at the end) no longer applies:
+  Enter adds nothing.

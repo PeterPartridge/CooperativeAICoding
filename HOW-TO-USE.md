@@ -72,7 +72,7 @@ mirroring your folders.
    them, not answered. Questions come one at a time with nothing else around
    them. Choices come in Claude Code's question panel; a free-text question
    comes in the plugin's answer box above the prompt box, 8 lines tall, with
-   Send and Skip for now (Enter starts a new line; only Send sends). `/product` and
+   Send and Skip for now (Shift+Enter for a new line; only Send sends). `/product` and
    `/draft` ask the same way. It drafts `platforms`, `repo-structure` and `solutions`
    (Part 1 too, if asked), writes QA's choices above the table in
    `qa/regression.md`, and creates each solution's folder with a blank

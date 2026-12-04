@@ -54,7 +54,7 @@ In the Claude desktop app you don't have to type the command: a project set up
 with the framework, whose brief isn't accepted yet, shows a **Start setup**
 button above the prompt box. "Not now" hides it for the session. Free-text
 questions appear there too, in an 8-line answer box with Send and Skip for now.
-Enter starts a new line; only Send sends.
+Shift+Enter starts a new line; Enter does nothing, and only Send sends.
 
 While it runs it doesn't ask permission to read the project, ask its questions, or
 write the three kinds of file it fills in: `Project_brief.md`,

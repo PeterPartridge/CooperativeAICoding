@@ -99,15 +99,16 @@ export const register: Register = on => {
             rows={ROWS}
             placeholder={question.example ? `e.g. ${question.example}` : 'Type your answer'}
             value={await read($, draft)}
-            submitLabel="new line"
+            submitLabel=""
             onInput={value => {
               void update($, draft, () => value)
               void update($, isEmpty, () => false)
             }}
-            // Enter is the field's submit, and an answer is paragraphs: it
-            // starts a new line, and only the Send button sends.
-            onSubmit={value => update($, draft, () => `${value}\n`)}
+            // Enter is the field's submit. It sends nothing and adds nothing:
+            // the text stays as typed, and only the Send button sends.
+            onSubmit={value => update($, draft, () => value)}
           />
+          <Text dimColor>Shift+Enter for a new line</Text>
           {(await read($, isEmpty)) ? <Text color="red">Type an answer first, or skip it.</Text> : null}
           <Box key="actions" justifyContent="center" columnGap="xl" marginTop="sm">
             <Button key="send" label="Send" onPress={() => sendDraft()} />
