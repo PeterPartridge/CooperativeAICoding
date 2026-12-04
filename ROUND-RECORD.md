@@ -1029,3 +1029,22 @@
 
 - **The previous round's debt about unmarked editor answers no longer applies:**
   every answer is written by the AI and marked `> drafted`.
+
+## 2026-12-04 — Ask once, then move on
+
+### What I did
+- **In a real run the question appeared twice,** in the form and again in the
+  chat text around it. `asking.md` now says each question is asked once, the
+  form is the whole message with no text before or after it, and the next
+  question follows an answer straight away with no acknowledgement. Trimmed to
+  stay within its 275-token budget (~274).
+
+### What I could not do  (and what you would need to tell me)
+- **This is an instruction, so only a fresh run shows whether the agent keeps
+  to it.** The app's own guidance tells agents to put explanation in text beside
+  a form, which is likely why it wrote the question twice; the procedure now says
+  otherwise in plain words.
+
+### Debt I left behind
+- **`asking.md` is at 274 of 275 tokens.** Any further rule about asking means
+  cutting a word elsewhere in it first.
