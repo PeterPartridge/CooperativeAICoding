@@ -1077,3 +1077,36 @@
 
 - **Only the plugin's command has this.** `/product` and `/draft` in
   `.claude/commands/` still ask for each write.
+
+## 2026-12-04 — A button to start the setup
+
+### What I did
+- **A "Start setup" button above the prompt box,** part of the `multi-repo`
+  plugin itself (`hooks/register.tsx`), so everyone who installs the plugin gets
+  it. It shows only in a project that has `ai-only/procedures/repos.md` and a
+  brief that is `blank` or `drafted`, and not while a turn runs. Pressing it
+  runs `/multi-repo:setup`; "Not now" hides it for the session.
+- **Five tests in `hooks/register.test.tsx`,** run by `claude plugin test`:
+  shown and runs the command, "Not now" runs nothing, and no button for a filled
+  brief, a project without the framework, or a running turn. Making it ignore the
+  brief's status failed the filled-brief test. `claude plugin validate` passes.
+- **`INSTALL.md`** mentions the button.
+
+### What I could not do  (and what you would need to tell me)
+- **These tests don't run in `npm test` or CI.** They need Claude Code 2.1.321
+  (the version inside the desktop app); the `claude` on this machine's PATH is
+  2.1.261 and wrongly fails the plugin's checks, including on Claude Code's own
+  example. CI has no Claude Code at all.
+- **Not seen in the app yet.** The tests draw the button on the terminal and
+  desktop surfaces; how it looks there is for a real session.
+
+### Debt I left behind
+- **The plugin's tests sit outside the repository's checks.** A change to the
+  button can break it with `npm test` still green. Running `claude plugin test`
+  in CI needs Claude Code installed there, at a version that supports mods.
+
+- **The button only appears in Claude Code builds that load mods** (the desktop
+  app's 2.1.321 does). Older builds ignore it and the command works as before.
+
+- **The plugin has no version.** Claude Code uses the commit, which is what
+  `claude plugin update` already relies on; a published release would want one.
