@@ -54,7 +54,7 @@ In the Claude desktop app you don't have to type the command: a project set up
 with the framework, whose brief isn't accepted yet, shows a **Start setup**
 button above the prompt box. "Not now" hides it for the session.
 
-While it runs it doesn't ask permission to read the project, show its forms, or
+While it runs it doesn't ask permission to read the project, ask its questions, or
 write the three kinds of file it fills in: `Project_brief.md`,
 `qa/regression.md` and each `<Solution>/application-spec.json`. Anything else
 still asks, and the guard hook still checks every write.

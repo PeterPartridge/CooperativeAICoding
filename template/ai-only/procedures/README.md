@@ -214,10 +214,13 @@ token budget per procedure; it may only come down.
   as more explanation, and people miss that it is their turn.
 - **Clickable choices where the tool has them.** Picking an option is an answer
   already; the letter list is the fallback for tools without a question prompt.
-- **A big box in the chat for free text.** A purpose, the users, the
-  deliverables are paragraphs. Sending people off to a file to write them was
-  tried, and was more work than the question; a form in the chat with one large
-  box keeps them where they are. Tools without forms get a "Your turn" card.
+- **The tool's own question prompt, for free text too.** Two other ways were
+  tried: sending people to a file to write (more work than the question), and a
+  form drawn in the chat (its box fed the prompt bar instead of answering). The
+  prompt people already know works; its typed-answer box takes the paragraph.
+- **No made-up options.** A free-text question's options are only ways not to
+  answer yet. An invented purpose offered as an option is a guess a click turns
+  into the brief.
 
 ### repos
 

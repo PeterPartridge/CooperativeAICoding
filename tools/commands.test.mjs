@@ -185,7 +185,7 @@ test("a skill or command stays a pointer, not a second copy of its procedure", a
 const TOKEN_BUDGET = {
   "template/AGENTS.template.md": 850,
   "template/ai-only/2-ai-system.template.md": 650,
-  "template/ai-only/procedures/asking.md": 275,
+  "template/ai-only/procedures/asking.md": 255,
   "template/ai-only/procedures/build.md": 675,
   "template/ai-only/procedures/debt.md": 500,
   "template/ai-only/procedures/draft.md": 700,

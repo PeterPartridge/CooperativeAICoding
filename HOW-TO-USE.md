@@ -70,8 +70,9 @@ mirroring your folders.
    the sections: technical is always asked; add the Product brief, QA setup, or
    both. Each section is its owner's: a question for somebody else is listed for
    them, not answered. Questions come one at a time with nothing else around
-   them: choices are clickable, and in the Claude desktop app a free-text
-   question is a form in the chat with one big box to write in. `/product` and
+   them, in Claude Code's question panel: pick an option, or type your own
+   answer in its box (free-text questions offer only "Skip for now" and "Not
+   decided yet"). `/product` and
    `/draft` ask the same way. It drafts `platforms`, `repo-structure` and `solutions`
    (Part 1 too, if asked), writes QA's choices above the table in
    `qa/regression.md`, and creates each solution's folder with a blank

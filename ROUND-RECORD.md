@@ -1110,3 +1110,26 @@
 
 - **The plugin has no version.** Claude Code uses the commit, which is what
   `claude plugin update` already relies on; a published release would want one.
+
+## 2026-12-04 — Back to Claude Code's own question panel
+
+### What I did
+- **The chat form didn't work in use:** typing in its box filled the prompt bar
+  instead of answering. `asking.md` now asks every question in the tool's own
+  question prompt (AskUserQuestion in Claude Code), one per prompt, with no text
+  beside it. A free-text question carries a short example and offers only "Skip
+  for now" and "Not decided yet"; the answer is typed in the prompt's own box. A
+  made-up answer is never an option. A skipped answer stays empty.
+- **The plugin pre-approves `AskUserQuestion`** in place of the form tools, which
+  it no longer uses.
+- **Budget:** `asking.md` 275 → 255 (it is ~252).
+- **Docs:** the reasons in the procedures README, `HOW-TO-USE.md`, `INSTALL.md`.
+
+### What I could not do  (and what you would need to tell me)
+- **The panel's typed-answer box can't be made larger from a plugin.** Its size
+  is the app's. A plugin could catch free-text questions and draw its own larger
+  box instead; that is a separate piece of work, not done here.
+
+### Debt I left behind
+- **A paragraph-length answer goes in a small box.** The panel suits short
+  answers; purpose, users and deliverables can be longer than it shows at once.
