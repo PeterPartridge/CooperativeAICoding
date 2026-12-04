@@ -1,7 +1,7 @@
 ---
 description: Set up a multi-repository application — structured questions for the technical split, with an optional Product brief and QA setup, drafted for people to accept and scaffolded as solution folders.
 argument-hint: [optional: product, qa or both — the sections to add to the technical questions]
-allowed-tools: Read, Glob, Grep, Edit(Project_brief.md), Write(Project_brief.md), Edit(qa/regression.md), Write(*/application-spec.json), AskUserQuestion
+allowed-tools: Read, Glob, Grep, Edit(Project_brief.md), Write(Project_brief.md), Edit(qa/regression.md), Write(*/application-spec.json), AskUserQuestion, mcp__multi-repo__answer_box
 ---
 
 Follow **`ai-only/procedures/repos.md`** exactly, for: $ARGUMENTS

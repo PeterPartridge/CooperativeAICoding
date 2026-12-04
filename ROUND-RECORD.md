@@ -1133,3 +1133,41 @@
 ### Debt I left behind
 - **A paragraph-length answer goes in a small box.** The panel suits short
   answers; purpose, users and deliverables can be longer than it shows at once.
+
+## 2026-12-04 — An 8-line answer box for free-text questions
+
+### What I did
+- **The question panel's own text box can't be resized from a plugin,** so the
+  `multi-repo` plugin now has its own. It registers an `answer_box` tool. When
+  the AI calls it with a question and an example, the question shows above the
+  prompt box with an 8-line text box (the example greyed in it), **Send** and
+  **Skip for now**. Send hands the typed text back as the person's next message,
+  so nothing waits on a person inside a hook; the AI ends its turn after asking.
+  An empty Send says "Type an answer first, or skip it." and sends nothing. The
+  Start setup button gives way while a question is showing.
+- **`asking.md`:** free-text questions use an answer box tool when there is one,
+  the question panel otherwise. Choices stay in the panel. ~253 of 255 tokens.
+- **The plugin pre-approves `mcp__multi-repo__answer_box`.**
+- **Four more plugin tests (nine in all):** the question and an 8-line box show
+  on both surfaces, Send sends exactly what was typed (newlines kept), an empty
+  Send sends nothing, Skip sends "Skip for now", and a call with no question is
+  refused. Shrinking the box to one line failed the size test.
+- **Docs:** the reasons in the procedures README, `HOW-TO-USE.md`, `INSTALL.md`.
+
+### What I could not do  (and what you would need to tell me)
+- **Not seen in the app yet.** The tests drive the box as the engine draws it;
+  whether typing in it feels right in the desktop app is for a real session.
+- **I couldn't make the question panel itself bigger.** A plugin can redraw it,
+  but a test cannot see the app's own dialog, so I could not prove a change.
+
+### Debt I left behind
+- **A typed answer is held in session state as it is typed.** It survives a
+  plugin reload, and is cleared on Send or Skip; a session that ends with a
+  question open leaves nothing behind, but nor does it keep the draft.
+
+- **The AI has to end its turn after asking.** The tool's result says so; if a
+  model keeps talking instead, the box still works, but the conversation reads
+  oddly until the answer arrives.
+
+- **The plugin's tests still sit outside `npm test` and CI** (see the earlier
+  round).

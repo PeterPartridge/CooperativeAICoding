@@ -214,10 +214,11 @@ token budget per procedure; it may only come down.
   as more explanation, and people miss that it is their turn.
 - **Clickable choices where the tool has them.** Picking an option is an answer
   already; the letter list is the fallback for tools without a question prompt.
-- **The tool's own question prompt, for free text too.** Two other ways were
-  tried: sending people to a file to write (more work than the question), and a
-  form drawn in the chat (its box fed the prompt bar instead of answering). The
-  prompt people already know works; its typed-answer box takes the paragraph.
+- **A big box for free text, from the plugin.** Sending people to a file to
+  write was more work than the question; a form the AI drew in the chat fed the
+  prompt bar instead of answering; the question panel's own box is small. The
+  multi-repo plugin's `answer_box` is tested code: 8 lines above the prompt box,
+  and Send arrives as the person's next message. Without it, the question panel.
 - **No made-up options.** A free-text question's options are only ways not to
   answer yet. An invented purpose offered as an option is a guess a click turns
   into the brief.

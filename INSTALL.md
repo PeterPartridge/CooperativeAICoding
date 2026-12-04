@@ -52,7 +52,8 @@ each solution, and never signs, sets `filled`, or creates a repository.
 
 In the Claude desktop app you don't have to type the command: a project set up
 with the framework, whose brief isn't accepted yet, shows a **Start setup**
-button above the prompt box. "Not now" hides it for the session.
+button above the prompt box. "Not now" hides it for the session. Free-text
+questions appear there too, in an 8-line answer box with Send and Skip for now.
 
 While it runs it doesn't ask permission to read the project, ask its questions, or
 write the three kinds of file it fills in: `Project_brief.md`,
