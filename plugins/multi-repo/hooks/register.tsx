@@ -106,7 +106,7 @@ export const register: Register = on => {
             onSubmit={value => sendDraft(value)}
           />
           {(await read($, isEmpty)) ? <Text color="red">Type an answer first, or skip it.</Text> : null}
-          <Box>
+          <Box key="actions" justifyContent="center" columnGap="xl" marginTop="sm">
             <Button key="send" label="Send" onPress={() => sendDraft()} />
             <Button key="skip" label="Skip for now" onPress={() => send('Skip for now')} />
           </Box>

@@ -1171,3 +1171,18 @@
 
 - **The plugin's tests still sit outside `npm test` and CI** (see the earlier
   round).
+
+## 2026-12-04 — Send and Skip centred and spaced out
+
+### What I did
+- The answer box's **Send** and **Skip for now** now sit centred under the box,
+  with the widest gap the app offers (`xl`) between them and a little space
+  above. A plugin test checks the row is centred with that gap; left-aligning it
+  failed the test.
+
+### What I could not do  (and what you would need to tell me)
+- **How wide `xl` looks is the app's to decide.** If it still reads as too close,
+  the next step is fixed-width buttons or a spacer, which is a guess until seen.
+
+### Debt I left behind
+- None new. The plugin's tests still sit outside `npm test` and CI.

@@ -114,6 +114,10 @@ test('the question shows with a big box, and Send hands the answer back as the p
     expect((await ui.find({ type: 'Text', text: /software for/ }))?.text).toBe(ASK.question)
     const box = await ui.find({ key: 'answer' })
     expect((box as { props?: { rows?: number } })?.props?.rows ?? (box as { rows?: number })?.rows).toBe(8)
+    // Send and Skip sit centred, well apart, under the box.
+    const row = await ui.find({ key: 'actions' })
+    expect(row?.props?.justifyContent).toBe('center')
+    expect(row?.props?.columnGap).toBe('xl')
     // The "Start setup" button gives way to the question.
     expect(await ui.find({ type: 'Text', text: /New multi-repo/ })).toBeUndefined()
     await ui.unmount()
