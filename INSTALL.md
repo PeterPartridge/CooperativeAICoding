@@ -50,6 +50,11 @@ It drafts the answers into `Project_brief.md` (and QA's into
 `qa/regression.md`), creates a folder with a blank `application-spec.json` for
 each solution, and never signs, sets `filled`, or creates a repository.
 
+While it runs it doesn't ask permission to read the project, show its forms, or
+write the three kinds of file it fills in: `Project_brief.md`,
+`qa/regression.md` and each `<Solution>/application-spec.json`. Anything else
+still asks, and the guard hook still checks every write.
+
 ---
 
 ## Looking for the desktop app?

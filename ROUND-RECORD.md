@@ -1048,3 +1048,32 @@
 ### Debt I left behind
 - **`asking.md` is at 274 of 275 tokens.** Any further rule about asking means
   cutting a word elsewhere in it first.
+
+## 2026-12-04 — Fewer permission prompts during setup
+
+### What I did
+- **`/multi-repo:setup` pre-approves what it needs, for as long as it runs**
+  (`allowed-tools` in the command's front matter): reading the project, the chat
+  form tools, and writes to the three files its procedure fills in,
+  `Project_brief.md`, `qa/regression.md` and `*/application-spec.json`. Nothing
+  else is pre-approved: no shell, no other files. The guard hook still runs on
+  every write, so an AI sign-off or a secret is refused as before.
+- **A test keeps it that narrow.** It fails on a bare `Edit`/`Write`/`Bash`, on
+  any shell command, and on a pre-approved write to a file the procedure never
+  names. Each was tried by hand and failed. `npm test` passes.
+- **`INSTALL.md`** says what it pre-approves.
+
+### What I could not do  (and what you would need to tell me)
+- **The setup session's transcript doesn't record which tools prompted,** so
+  the list comes from what the procedure does, not from the prompts you saw. If
+  something still asks, tell me which tool and I'll add it, if the procedure
+  names it.
+- **Not confirmed in a live run yet.**
+
+### Debt I left behind
+- **The rules use Claude Code's path patterns,** relative to the folder the
+  session opened in. Opened anywhere but the project root, the writes would ask
+  again (safe, but the prompts return).
+
+- **Only the plugin's command has this.** `/product` and `/draft` in
+  `.claude/commands/` still ask for each write.

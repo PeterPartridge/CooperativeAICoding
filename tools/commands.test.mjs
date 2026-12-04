@@ -235,6 +235,29 @@ test("every plugin is listed in the marketplace, and every listing is a real plu
   assert.deepEqual([...listed.keys()].filter((n) => !pluginDirs.includes(n)), [], "listed plugins with no folder");
 });
 
+// **A plugin command's pre-approved tools stay as narrow as its procedure.**
+// `allowed-tools` lets a command write without asking, so it is where a
+// permission quietly widens: a bare `Edit` or `Bash` would let the command
+// write anything. Every write it pre-approves must name a file its procedure
+// writes; the guard hook still checks each write's content.
+test("a plugin command pre-approves only writes to files its procedure names", async () => {
+  let checked = 0;
+  for (const file of pluginCommands) {
+    const body = await read(file);
+    const line = body.match(/\nallowed-tools: (.+)\n/)?.[1];
+    if (!line) continue;
+    const procedure = await read(`template/ai-only/procedures/${body.match(/procedures\/([a-z-]+\.md)/)[1]}`);
+    for (const tool of line.split(",").map((t) => t.trim())) {
+      checked++;
+      assert.ok(!/^(Edit|Write|MultiEdit|NotebookEdit|Bash)$/.test(tool), `${file} pre-approves ${tool} for every path`);
+      const m = tool.match(/^(?:Edit|Write)\((.+)\)$/);
+      if (m) assert.ok(procedure.includes(path.posix.basename(m[1])), `${file} pre-approves writing ${m[1]}, which its procedure never names`);
+      assert.ok(!/^Bash/.test(tool), `${file} pre-approves shell commands`);
+    }
+  }
+  assert.ok(checked >= 1, "no pre-approved tools found — the check read nothing");
+});
+
 test("the documentation lists exactly the commands that ship", async () => {
   const howTo = await read("HOW-TO-USE.md");
   const shipped = commandFiles.map((f) => f.replace(/\.md$/, "")).sort();
