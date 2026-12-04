@@ -879,3 +879,69 @@
 
 - **The guard runs `spec-lint` on the whole project after each spec write.** That
   is fine at tens of specs. With hundreds, it should lint just the one file.
+
+## 2026-12-04 — The multi-repo plugin
+
+### What I did
+- **Reviewed the framework for multi-repo work.** It already records each
+  solution's repo and local path, carries them into the digest, refuses a build
+  whose repo is not checked out, and orders items across solutions with
+  `depends-on`. Nothing helped anyone answer those questions, and nothing asked
+  Product's project-level questions in conversation.
+- **A procedure, `template/ai-only/procedures/repos.md`,** within a token budget
+  of 825. It offers the sections first: technical always, with the Product brief,
+  QA setup, both or neither. It asks who is answering and only asks each section
+  of its owner. Questions go one at a time, answered by letter, in the order
+  Product, technical, QA. It drafts into `platforms`, `repo-structure`,
+  `solutions` and (if asked) Part 1, writes QA's choices above the table in
+  `qa/regression.md`, and creates each missing solution folder with a blank
+  `application-spec.json`. Technical only, with a blank brief, it still drafts
+  one: Part 1 holds only what the person said, and the Product questions are
+  offered at the end. It never edits a `filled` brief, signs, or creates a repo.
+- **A Claude Code plugin, `plugins/multi-repo/`,** with one command,
+  `/multi-repo:setup`, which points at the procedure, and a marketplace at
+  `.claude-plugin/marketplace.json`.
+- **`emit-guardrails.md` can write into a solution's repo,** with paths written
+  from that repo, so the procedure's closing pointer is true.
+- **Tests:** plugin commands now count as pointers everywhere commands and
+  skills do (front matter, procedure exists, paths exist, no orphan procedure,
+  pointer size), and a new test fails when a plugin folder is missing from the
+  marketplace, a listing has no folder, or a manifest's name disagrees. Each was
+  broken by hand and seen to fail. `npm test`: 172 pass. `npm run check`: 4
+  passed.
+- **Docs:** `INSTALL.md` (installing the plugin), `HOW-TO-USE.md` (setup step 1),
+  `AGENTS.md`'s folder table, and the procedures README's table and reasons. The
+  starter `AGENTS.md` lists the procedure; its header comment was shortened to
+  stay within its budget.
+
+### What I could not do  (and what you would need to tell me)
+- **The plugin is not tested in a real Claude Code install.** The tests prove
+  the wiring and the manifest fields; whether `/plugin install` accepts it needs
+  someone to run the three commands in `INSTALL.md`.
+- **The procedure is not tested with a real conversation,** as with every
+  procedure (`tools/QA.md` says how by hand).
+- **Other agents get no `/setup` command.** You chose a Claude Code plugin; the
+  procedure is in the starter `AGENTS.md` table, so any agent can still be
+  pointed at it.
+
+### Debt I left behind
+- **QA's automated tests live in each solution's own repo, where the building
+  agent can read them.** That is how `/qa` works today, not only this plugin. The
+  procedure offers a separate tests repo first, but `/qa` and `/pipeline` don't
+  know about one yet, so its tests would not run in any pipeline automatically.
+
+- **A separate tests repo is not a solution type.** It is recorded in
+  `repo-structure` and in QA's block, not in `solutions`, because the brief was
+  not to change. Making it a real solution (with its own pipeline) is a template
+  change.
+
+- **The guard hook does not run in a solution's own repo.** `/emit-guardrails`
+  can now put the written rules there; the enforcement stays in the planning
+  project's `.claude/settings.json`.
+
+- **The procedure overlaps `/product` and `/draft`.** Users, the commercial
+  reason and the drafted markers are asked or written in three places. If a
+  fourth appears, those parts should move into one shared step.
+
+- **The procedure is at 812 of its 825-token budget.** Another question means
+  splitting the Product or QA section into its own procedure.

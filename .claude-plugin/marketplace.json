@@ -1,0 +1,11 @@
+{
+  "name": "coperativeai",
+  "owner": { "name": "Peter Partridge" },
+  "plugins": [
+    {
+      "name": "multi-repo",
+      "source": "./plugins/multi-repo",
+      "description": "Set up an application that spans several repositories: structured questions for the technical split, with an optional Product brief and QA setup."
+    }
+  ]
+}

@@ -41,14 +41,33 @@ const skillDirs = (await fs.readdir(path.join(repo, ".claude/skills"), { withFil
   .filter((e) => e.isDirectory())
   .map((e) => e.name);
 
+// **The Claude Code plugins in `plugins/` carry commands too,** and each is a
+// pointer at a procedure like any other. Left out of the lists below, a plugin
+// command could name a procedure that does not exist, or grow into a copy of
+// one, and every test here would still pass.
+const pluginDirs = (await fs.readdir(path.join(repo, "plugins"), { withFileTypes: true }))
+  .filter((e) => e.isDirectory())
+  .map((e) => e.name);
+const pluginCommands = [];
+for (const plugin of pluginDirs) {
+  const dir = `plugins/${plugin}/commands`;
+  if (!(await exists(dir))) continue;
+  for (const f of await fs.readdir(path.join(repo, dir))) if (f.endsWith(".md")) pluginCommands.push(`${dir}/${f}`);
+}
+const pointerFiles = [
+  ...commandFiles.map((f) => `.claude/commands/${f}`),
+  ...skillDirs.map((d) => `.claude/skills/${d}/SKILL.md`),
+  ...pluginCommands,
+];
+
 test("there are commands and skills to check", () => {
   assert.ok(commandFiles.length >= 5, `found only ${commandFiles.length} commands`);
   assert.ok(skillDirs.length >= 3, `found only ${skillDirs.length} skills`);
 });
 
-for (const file of commandFiles) {
-  test(`/${file.replace(/\.md$/, "")} is a usable command`, async () => {
-    const body = await read(`.claude/commands/${file}`);
+for (const file of [...commandFiles.map((f) => `.claude/commands/${f}`), ...pluginCommands]) {
+  test(`${file} is a usable command`, async () => {
+    const body = await read(file);
     assert.match(body, /^---\n[\s\S]*?\n---\n/, "no front matter");
     assert.match(body, /\ndescription: \S/, "no description — the command list would show it blank");
   });
@@ -72,12 +91,8 @@ for (const dir of skillDirs) {
 // which is the path a project uses and which the rooted-path test below skips
 // by design.
 test("every procedure a command or skill asks for exists", async () => {
-  const sources = [
-    ...commandFiles.map((f) => `.claude/commands/${f}`),
-    ...skillDirs.map((d) => `.claude/skills/${d}/SKILL.md`),
-  ];
   let checked = 0;
-  for (const source of sources) {
+  for (const source of pointerFiles) {
     const body = await read(source);
     for (const [, name] of body.matchAll(/ai-only\/procedures\/([a-z-]+\.md)/g)) {
       checked++;
@@ -98,12 +113,8 @@ test("every procedure a command or skill asks for exists", async () => {
 const ROOTED = /^(template|tools|bin|site|application|example|\.claude)\//;
 
 test("every repository path the commands and skills name is really there", async () => {
-  const sources = [
-    ...commandFiles.map((f) => `.claude/commands/${f}`),
-    ...skillDirs.map((d) => `.claude/skills/${d}/SKILL.md`),
-  ];
   const missing = [];
-  for (const source of sources) {
+  for (const source of pointerFiles) {
     const body = await read(source);
     for (const [, cited] of body.matchAll(/`([^`\s]+\/[^`\s]*)`/g)) {
       const clean = cited.replace(/[.,;:)]+$/, "");
@@ -128,11 +139,7 @@ const procedureFiles = (await fs.readdir(path.join(repo, "template/ai-only/proce
   .filter((f) => f.endsWith(".md") && f !== "README.md");
 
 test("every procedure is reachable from a command or a skill", async () => {
-  const pointers = [
-    ...commandFiles.map((f) => `.claude/commands/${f}`),
-    ...skillDirs.map((d) => `.claude/skills/${d}/SKILL.md`),
-  ];
-  const allText = (await Promise.all(pointers.map(read))).join("\n");
+  const allText = (await Promise.all(pointerFiles.map(read))).join("\n");
   const orphans = procedureFiles.filter((f) => !allText.includes(`procedures/${f}`));
   assert.deepEqual(orphans, [], "procedures nothing points at — unreachable from any tool");
 });
@@ -146,10 +153,7 @@ const POINTER_MAX = 2048;
 
 test("a skill or command stays a pointer, not a second copy of its procedure", async () => {
   const fat = [];
-  for (const source of [
-    ...commandFiles.map((f) => `.claude/commands/${f}`),
-    ...skillDirs.map((d) => `.claude/skills/${d}/SKILL.md`),
-  ]) {
+  for (const source of pointerFiles) {
     const body = await read(source);
     if (!/procedures\/[a-z-]+\.md/.test(body)) continue;
     if (body.length > POINTER_MAX) fat.push(`${source} (${body.length} B)`);
@@ -175,6 +179,7 @@ const TOKEN_BUDGET = {
   "template/ai-only/procedures/pipeline.md": 500,
   "template/ai-only/procedures/product.md": 525,
   "template/ai-only/procedures/qa.md": 500,
+  "template/ai-only/procedures/repos.md": 825,
   "template/ai-only/procedures/translate.md": 600,
   "template/ai-only/procedures/verify.md": 525,
 };
@@ -190,6 +195,29 @@ test("what the AI reads to follow a procedure stays within its token budget", as
     if (tokens > ceiling) over.push(`${file}: ~${tokens} tokens, budget ${ceiling}`);
   }
   assert.deepEqual(over, [], "move the explanation to procedures/README.md rather than raising the budget");
+});
+
+// **A plugin is only installable if the marketplace names it, and only
+// invocable if its manifest's name is the one people type.** Claude Code
+// installs `<plugin>@<marketplace>` and namespaces its commands
+// `/<plugin>:<command>`, so a folder the marketplace does not list, a source
+// that points nowhere, or a manifest whose name disagrees with the listing is
+// a plugin nobody can reach — and nothing else would say so.
+test("every plugin is listed in the marketplace, and every listing is a real plugin", async () => {
+  const market = JSON.parse(await read(".claude-plugin/marketplace.json"));
+  assert.ok(market.name && market.owner?.name, "the marketplace needs a name and an owner");
+  assert.ok(pluginDirs.length >= 1 && pluginCommands.length >= 1, "no plugin commands found — the walk stopped finding them");
+  const listed = new Map(market.plugins.map((p) => [p.name, p]));
+  for (const dir of pluginDirs) {
+    const entry = listed.get(dir);
+    assert.ok(entry, `plugins/${dir} is not listed in .claude-plugin/marketplace.json, so it cannot be installed`);
+    assert.equal(path.posix.normalize(entry.source), `plugins/${dir}`, `${dir}'s marketplace source points elsewhere`);
+    assert.ok(entry.description, `${dir} has no description in the marketplace`);
+    const manifest = JSON.parse(await read(`plugins/${dir}/.claude-plugin/plugin.json`));
+    assert.equal(manifest.name, dir, "a plugin's manifest name must match its folder and listing");
+    assert.ok(manifest.description, `${dir}'s manifest has no description`);
+  }
+  assert.deepEqual([...listed.keys()].filter((n) => !pluginDirs.includes(n)), [], "listed plugins with no folder");
 });
 
 test("the documentation lists exactly the commands that ship", async () => {

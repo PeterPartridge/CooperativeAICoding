@@ -65,6 +65,18 @@ mirroring your folders.
    your model/effort tiers — plus **where each solution's code lives** (repo and
    local path), so the AI can build across multiple repositories.
 
+   **Several repositories?** The `multi-repo` Claude Code plugin asks for you
+   (installing it: [`INSTALL.md`](INSTALL.md)). Run `/multi-repo:setup` and pick
+   the sections: technical is always asked; add the Product brief, QA setup, or
+   both. Each section is its owner's: a question for somebody else is listed for
+   them, not answered. It drafts `platforms`, `repo-structure` and `solutions`
+   (Part 1 too, if asked), writes QA's choices above the table in
+   `qa/regression.md`, and creates each solution's folder with a blank
+   `application-spec.json`. Technical only, with a blank brief? It drafts one
+   anyway, holding only what you said, and offers the Product questions at the
+   end. Accept it the usual way: fix it, delete the `> drafted` lines, set
+   `status: filled`.
+
 2. **Translate it.** Run:
 
    ```

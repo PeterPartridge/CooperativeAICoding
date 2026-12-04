@@ -21,6 +21,7 @@ there, not here.
 | `example/` | A worked Clothing project to read before writing your own |
 | `.claude/` | The slash commands and skills — thin pointers to the procedures, never copies of them |
 | `.cursor/`, `.agents/`, `.gemini/`, `.opencode/`, `.github/prompts/`, `.kiro/` | The same commands for other agents, generated from `.claude/commands/` by `tools/agent-commands.mjs`. Change a command there, then run it. |
+| `plugins/`, `.claude-plugin/` | Claude Code plugins and the marketplace that installs them. A plugin's command is a pointer to a procedure, the same as `.claude/`'s |
 | `tools/` | The checks (every `*-lint.mjs`, run together by `check.mjs`) and their tests |
 | `bin/` | The `coperativeai` CLI: `init` copies the template into a project, `update` brings it up to date |
 | `site/` | The GitHub Pages site, built from `README.md`, `HOW-TO-USE.md` and `INSTALL.md` |
