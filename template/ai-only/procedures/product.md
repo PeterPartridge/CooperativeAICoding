@@ -14,9 +14,8 @@ acceptance makes them the brief.**
 
 - Cover: who it is for, the problem, the commercial reason (why now, what it
   makes better or more competitive), what people do on it, and who may use it.
-- **Multiple choice wherever there are real options:** the users, roles and
-  deliverables the project already names. Add "something else" each time. Ask
-  free text only when the choice would be fake.
+- Ask as in [asking.md](asking.md). Choices come from the users, roles and
+  deliverables the project already names; the rest is free text, in the editor.
 - Never propose architecture, technology or how it is built. That is the
   Developers' part.
 
@@ -25,7 +24,7 @@ acceptance makes them the brief.**
 - **A new item:** copy `_forms/page.md` (via `new-item.md`) and fill Parts 1–2
   only.
 - **A change:** add the next `- Round <n>:` bullet to Part 4, and update Part 2.
-- Write Product's answers in their words. Under each one, add
+- Write Product's chat answers in their words. Under each one, add
   `> drafted · from the conversation on <date>`.
 - Leave `status: drafted` and both sign-offs empty. Nothing you could not get an
   answer for is filled in.

@@ -138,9 +138,23 @@ test("every repository path the commands and skills name is really there", async
 const procedureFiles = (await fs.readdir(path.join(repo, "template/ai-only/procedures")))
   .filter((f) => f.endsWith(".md") && f !== "README.md");
 
-test("every procedure is reachable from a command or a skill", async () => {
-  const allText = (await Promise.all(pointerFiles.map(read))).join("\n");
-  const orphans = procedureFiles.filter((f) => !allText.includes(`procedures/${f}`));
+// **A shared part is reachable through the procedures that use it.** How to
+// ask a person a question (`asking.md`) is used by several procedures and run
+// by no command, so "reachable" means: named by a pointer, or by a procedure
+// that is itself reachable. A part only unreachable procedures use is still an
+// orphan.
+const procedureNames = (text) => new Set([...text.matchAll(/(?:procedures\/|\]\()([a-z-]+\.md)/g)].map((m) => m[1]));
+const pointerText = (await Promise.all(pointerFiles.map(read))).join("\n");
+const entryPoints = [...procedureNames(pointerText)].filter((f) => procedureFiles.includes(f));
+const reachable = new Set(entryPoints);
+for (const queue = [...entryPoints]; queue.length > 0; ) {
+  for (const f of procedureNames(await read(`template/ai-only/procedures/${queue.shift()}`))) {
+    if (procedureFiles.includes(f) && !reachable.has(f)) reachable.add(f), queue.push(f);
+  }
+}
+
+test("every procedure is reachable from a command or a skill", () => {
+  const orphans = procedureFiles.filter((f) => !reachable.has(f));
   assert.deepEqual(orphans, [], "procedures nothing points at — unreachable from any tool");
 });
 
@@ -171,15 +185,16 @@ test("a skill or command stays a pointer, not a second copy of its procedure", a
 const TOKEN_BUDGET = {
   "template/AGENTS.template.md": 850,
   "template/ai-only/2-ai-system.template.md": 650,
+  "template/ai-only/procedures/asking.md": 350,
   "template/ai-only/procedures/build.md": 675,
   "template/ai-only/procedures/debt.md": 500,
-  "template/ai-only/procedures/draft.md": 750,
+  "template/ai-only/procedures/draft.md": 700,
   "template/ai-only/procedures/emit-guardrails.md": 825,
   "template/ai-only/procedures/new-item.md": 450,
   "template/ai-only/procedures/pipeline.md": 500,
   "template/ai-only/procedures/product.md": 525,
   "template/ai-only/procedures/qa.md": 500,
-  "template/ai-only/procedures/repos.md": 825,
+  "template/ai-only/procedures/repos.md": 820,
   "template/ai-only/procedures/translate.md": 600,
   "template/ai-only/procedures/verify.md": 525,
 };
@@ -665,7 +680,10 @@ test("the starter AGENTS.md and procedures/README.md each list every procedure",
   const readme = await read("template/ai-only/procedures/README.md");
   const missing = [];
   for (const p of procedureFiles) {
-    if (!agents.includes(`ai-only/procedures/${p}`)) missing.push(`AGENTS.template.md lacks ${p}`);
+    // The starter's table is "when the request is → follow". A shared part is
+    // never a request, so it is listed only where people read the reasons.
+    const entry = entryPoints.includes(p);
+    if (entry && !agents.includes(`ai-only/procedures/${p}`)) missing.push(`AGENTS.template.md lacks ${p}`);
     if (!readme.includes(`(${p})`)) missing.push(`procedures/README.md lacks ${p}`);
   }
   assert.deepEqual(missing, []);

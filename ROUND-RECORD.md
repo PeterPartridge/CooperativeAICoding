@@ -961,3 +961,41 @@
 ### Debt I left behind
 - **The procedure has 2 tokens of budget left.** The next question added to it
   means moving the Product or QA section into its own procedure first.
+
+## 2026-12-04 — Questions that look like questions
+
+### What I did
+- **A shared `ai-only/procedures/asking.md`** says how every procedure asks a
+  person something. Each question is a "Your turn" card, last in the message,
+  with no preamble. Choices use the tool's own question prompt where there is one
+  (AskUserQuestion in Claude Code), or a lettered list. Free-text answers go in
+  an editor: the AI links the file, the person writes under each heading, saves
+  and says "done", and what they wrote stays unmarked because it is theirs.
+- **`repos.md`, `product.md` and `draft.md` point at it** instead of each
+  describing its own question format. `draft.md`'s worked example moved into a
+  sentence.
+- **Tests:** a procedure is reachable if a pointer names it or a reachable
+  procedure links it, so a shared part used only by orphaned procedures still
+  fails. The starter `AGENTS.md` lists only entry points; the procedures README
+  lists everything. `asking.md` has a budget of 350; `draft.md`'s came down to
+  700 and `repos.md`'s to 820.
+- **Docs:** the reasons in the procedures README, and `HOW-TO-USE.md`.
+
+### What I could not do  (and what you would need to tell me)
+- **I can't show it in a live run.** The card and the editor hand-off are
+  instructions; whether an agent follows them is checked by running
+  `/multi-repo:setup` (`tools/QA.md` says how by hand).
+- **No editor is opened for the person.** A procedure can only link the file;
+  how a click on it behaves depends on the app (the Claude desktop app opens it
+  in its file pane, a terminal shows the path).
+
+### Debt I left behind
+- **Following a questioning procedure now reads one more file.** `asking.md` is
+  about 337 tokens, so `/product` reads about 740 instead of 411 and `/draft`
+  about 1,016 instead of 740. That buys one shared format; if it matters, the
+  card could move into the AGENTS.md starter, which is read anyway.
+
+- **The person's own answers are unmarked, so nothing shows which answers were
+  typed in the editor and which came from chat.** That is deliberate (both are
+  the person's), but `/translate` cannot tell the editor answers were never
+  reviewed by a second person either.

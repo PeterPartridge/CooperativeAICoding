@@ -16,6 +16,9 @@ follow it.**
 | help QA: automate tests, write scripts, run the regression suite | [`qa.md`](qa.md) |
 | set up a solution's pipeline and infrastructure | [`pipeline.md`](pipeline.md) |
 | set up an application that spans several repositories | [`repos.md`](repos.md) |
+
+Shared by every procedure that asks a person questions, and run by none on its
+own: [`asking.md`](asking.md).
 | write the rules out for another AI tool | [`emit-guardrails.md`](emit-guardrails.md) |
 
 ## Why they live here and not in a tool's folder
@@ -201,6 +204,21 @@ token budget per procedure; it may only come down.
   field that decides when a build stops.
 - **Five questions, multiple choice.** People do not read long question lists. A
   person picking `b` has answered; a person facing a blank box has a task.
+
+### asking
+
+- **One way to ask, shared.** `/product`, `/draft` and the multi-repo setup all
+  ask people questions. Three copies of how to ask is the point where the house
+  rule moves it into one place, and people see the same thing every time.
+- **A card, last in the message.** A question buried after a paragraph of
+  reasons reads as more explanation, and people miss that it is their turn.
+- **Clickable choices where the tool has them.** Picking an option is an answer
+  already; the letter list is the fallback for tools without a question prompt.
+- **Paragraphs in an editor.** A purpose, the users, the deliverables: these are
+  paragraphs, and a chat box is a poor place to write them. The brief already
+  has a heading for each, so the file is the form.
+- **What a person writes is theirs.** `> drafted` marks the AI's words; a person
+  typing in the file needs no marker, the same as filling in the form by hand.
 
 ### repos
 
