@@ -1186,3 +1186,23 @@
 
 ### Debt I left behind
 - None new. The plugin's tests still sit outside `npm test` and CI.
+
+## 2026-12-04 — Enter starts a new line in the answer box
+
+### What I did
+- In the answer box, **Enter now adds a new line** and keeps the text; only the
+  **Send** button sends. The hint beside the box reads "new line" instead of
+  "submit". A plugin test types a line, presses Enter, and checks nothing was
+  sent and the box holds the line plus a new one; Send then sends both lines.
+  Making Enter send again failed that test. Ten plugin tests pass.
+- **Docs:** `INSTALL.md` and `HOW-TO-USE.md` say so.
+
+### What I could not do  (and what you would need to tell me)
+- **The app makes Enter the box's submit key, and that can't be switched off.**
+  The plugin answers it with a new line **at the end** of the text. Pressing
+  Enter in the middle of a paragraph still adds the line at the end; the prompt
+  box's own new-line key (usually Shift+Enter) puts one where the cursor is.
+
+### Debt I left behind
+- **Enter mid-text adds its line at the end, not at the cursor.** The plugin is
+  told the text, not where the cursor is, so it cannot do better.

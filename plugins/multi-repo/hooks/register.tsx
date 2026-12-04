@@ -82,8 +82,8 @@ export const register: Register = on => {
         await update($, draft, () => '')
         await $.prompt.submit({ text, asUser: true })
       }
-      const sendDraft = async (typed?: string) => {
-        const text = (typed ?? (await read($, draft))).trim()
+      const sendDraft = async () => {
+        const text = (await read($, draft)).trim()
         if (!text) {
           await update($, isEmpty, () => true)
           return
@@ -99,11 +99,14 @@ export const register: Register = on => {
             rows={ROWS}
             placeholder={question.example ? `e.g. ${question.example}` : 'Type your answer'}
             value={await read($, draft)}
+            submitLabel="new line"
             onInput={value => {
               void update($, draft, () => value)
               void update($, isEmpty, () => false)
             }}
-            onSubmit={value => sendDraft(value)}
+            // Enter is the field's submit, and an answer is paragraphs: it
+            // starts a new line, and only the Send button sends.
+            onSubmit={value => update($, draft, () => `${value}\n`)}
           />
           {(await read($, isEmpty)) ? <Text color="red">Type an answer first, or skip it.</Text> : null}
           <Box key="actions" justifyContent="center" columnGap="xl" marginTop="sm">

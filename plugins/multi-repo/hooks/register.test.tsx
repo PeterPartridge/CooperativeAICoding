@@ -131,6 +131,21 @@ test('the question shows with a big box, and Send hands the answer back as the p
   await ui.unmount()
 })
 
+test('Enter starts a new line and sends nothing; Send sends the lot', async ($, on) => {
+  const { sent } = await asked($, on)
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect((await ui.find({ key: 'answer' }))?.props.submitLabel).toBe('new line')
+
+  await ui.input({ key: 'answer', text: 'First line', kind: 'submit' })
+  expect(sent).toEqual([])
+  expect((await ui.find({ key: 'answer' }))?.props.value).toBe('First line\n')
+
+  await ui.input({ key: 'answer', text: 'First line\nSecond line', kind: 'change' })
+  await ui.press({ key: 'send' })
+  expect(sent).toEqual(['First line\nSecond line'])
+  await ui.unmount()
+})
+
 test('Send with nothing typed says so and sends nothing', async ($, on) => {
   const { sent } = await asked($, on)
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
