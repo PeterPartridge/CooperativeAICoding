@@ -12,8 +12,9 @@ person's acceptance makes them the project's.** Never sign, never set `filled`.
 
 - **Technical** is always asked. Offer to add: **a)** the Product brief,
   **b)** QA setup, **c)** both, **d)** neither.
-- Ask who is answering: Product, Developer or QA. Each section belongs to its
-  owner. For anyone else, list that section's questions in the file, unanswered.
+- Ask who is answering: Product, Developer, QA, or all of them. Each section
+  belongs to its owner (all of them owns every one). For anyone else, list that
+  section's questions in the file, unanswered.
 - One question at a time, answered by letter: 2–4 options plus "something
   else". Skip what the brief already answers.
 

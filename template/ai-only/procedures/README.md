@@ -210,6 +210,7 @@ token budget per procedure; it may only come down.
 - **Technical always; Product and QA offered.** The repo split is why it runs.
   Product's and QA's sections are each person's to answer, so it asks who is
   answering and leaves another owner's questions listed, never answered for them.
+  "All of them" is an answer: on a small team one person owns every section.
 - **Product first, then technical, then QA.** How the code splits follows from
   who uses it, and where QA's tests live follows from the split.
 - **Only the existing questions.** The split, the calls between solutions and

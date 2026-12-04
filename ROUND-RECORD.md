@@ -945,3 +945,19 @@
 
 - **The procedure is at 812 of its 825-token budget.** Another question means
   splitting the Product or QA section into its own procedure.
+
+## 2026-12-04 — The multi-repo plugin: "all of them" can answer
+
+### What I did
+- `repos.md` now offers "all of them" when it asks who is answering, alongside
+  Product, Developer and QA. That person owns every section, so every question
+  is asked of them rather than listed for somebody else. The reason is in the
+  procedures README. The procedure is at 823 of its 825-token budget.
+
+### What I could not do  (and what you would need to tell me)
+- Nothing outstanding. The change is a procedure's wording, so no test can show
+  an agent honouring it; `npm test` proves the budget and the wiring.
+
+### Debt I left behind
+- **The procedure has 2 tokens of budget left.** The next question added to it
+  means moving the Product or QA section into its own procedure first.
