@@ -94,15 +94,15 @@ export const register: Register = on => {
       return (
         <Box flexDirection="column">
           <Text bold>{question.question}</Text>
+          {/* The field keeps what is typed. The drawing never reads the draft,
+              so a keystroke saves it without redrawing (and shaking) the box. */}
           <Input
             key="answer"
             rows={ROWS}
             placeholder={question.example ? `e.g. ${question.example}` : 'Type your answer'}
-            value={await read($, draft)}
-            submitLabel=""
-            onInput={value => {
-              void update($, draft, () => value)
-              void update($, isEmpty, () => false)
+            onInput={async value => {
+              await update($, draft, () => value)
+              if (await read($, isEmpty)) await update($, isEmpty, () => false)
             }}
             // Enter is the field's submit. It sends nothing and adds nothing:
             // the text stays as typed, and only the Send button sends.

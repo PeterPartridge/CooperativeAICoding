@@ -1230,3 +1230,30 @@
 ### Debt I left behind
 - The previous round's debt (Enter adds its line at the end) no longer applies:
   Enter adds nothing.
+
+## 2026-12-05 — The answer box stops shaking; the Enter label stays
+
+### What I did
+- **The box no longer shakes while typing.** Every keystroke saved the text, and
+  the drawing read that text back into the field, so each key redrew the whole
+  box. The field now keeps what is typed itself; the saved text is read only
+  when Send is pressed, and the "type an answer first" warning is cleared only
+  when it is showing.
+- **Removed `submitLabel=""`.** It did nothing: the app draws its own default
+  label beside a focused field when the label is empty.
+- **Test:** the field is never handed its text, before or after typing, and Send
+  still sends what was typed. Handing the field its text again failed it.
+  Eleven plugin tests pass; `npm test` passes 173.
+
+### What I could not do  (and what you would need to tell me)
+- **Remove the button beside the box.** Claude Code always draws a label for
+  Enter beside a focused text field (`submit` unless the plugin names another),
+  and has no setting to hide it. What it says is the choice left: tell me
+  whether Enter should send (the label then says "send"), or keep doing
+  nothing with the label as it is.
+
+### Debt I left behind
+- **The plugin's test file has type warnings under Claude Code 2.1.337.**
+  `claude plugin validate` reports 16 TypeScript complaints in
+  `register.test.tsx` (mock return types, mount props); the tests run and pass,
+  and the module itself is clean. 15 were there before this round.

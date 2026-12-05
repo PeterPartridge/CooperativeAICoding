@@ -134,15 +134,24 @@ test('the question shows with a big box, and Send hands the answer back as the p
 test('Enter neither sends nor changes the text; Send sends it', async ($, on) => {
   const { sent } = await asked($, on)
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  // No Enter label beside the box, and the new-line key is named under it.
-  expect((await ui.find({ key: 'answer' }))?.props.submitLabel).toBe('')
+  // The new-line key is named under the box.
   expect((await ui.find({ type: 'Text', text: /Shift\+Enter/ }))?.text).toBe('Shift+Enter for a new line')
 
   await ui.input({ key: 'answer', text: 'First line', kind: 'submit' })
   expect(sent).toEqual([])
-  expect((await ui.find({ key: 'answer' }))?.props.value).toBe('First line')
+  await ui.press({ key: 'send' })
+  expect(sent).toEqual(['First line'])
+  await ui.unmount()
+})
 
+test('typing does not redraw the box: the field keeps the text, not the drawing', async ($, on) => {
+  const { sent } = await asked($, on)
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  // A drawing that hands the field its text reads the draft, so every
+  // keystroke would redraw the box and it shakes.
+  expect((await ui.find({ key: 'answer' }))?.props.value).toBeUndefined()
   await ui.input({ key: 'answer', text: 'First line\nSecond line', kind: 'change' })
+  expect((await ui.find({ key: 'answer' }))?.props.value).toBeUndefined()
   await ui.press({ key: 'send' })
   expect(sent).toEqual(['First line\nSecond line'])
   await ui.unmount()
