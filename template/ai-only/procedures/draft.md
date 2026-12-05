@@ -39,20 +39,14 @@ are the team's decisions, not facts in the code.
 - Rank by what blocks the most work: `deliverables` first, then whatever a build
   would have to guess (security, environments, the testing floor). The rest stay
   empty with their `could not tell` marker.
-- **Multiple choice where the code offers real options:** 2–4 one-line options
-  drawn from evidence (half-built routes, feature flags, skipped tests, TODOs),
-  plus "something else". Free text only when there are no candidates, and then
-  say what you looked at.
+- **Multiple choice where the code offers real options,** drawn from evidence
+  (half-built routes, feature flags, skipped tests, TODOs), e.g. for
+  `deliverables`: finish checkout (`src/checkout/` has routes and no tests), or
+  stabilise what exists (14 tests are skipped). With no candidates, free text,
+  and say what you looked at.
 - Write them at the end of the brief under
-  `## Before this can be translated — <n> questions`, and ask them in
-  conversation so they can be answered by letter:
-
-```markdown
-**1. What are we working towards first?** *(The code can't tell me, and this decides when a build stops.)*
-- **a)** Finish checkout — `src/checkout/` has routes and no tests.
-- **b)** Stabilise what exists — 14 tests are skipped.
-- **c)** Something else (tell me in a sentence).
-```
+  `## Before this can be translated — <n> questions`, and ask them as in
+  [asking.md](asking.md).
 
 ## 4. Save
 

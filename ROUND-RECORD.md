@@ -879,3 +879,381 @@
 
 - **The guard runs `spec-lint` on the whole project after each spec write.** That
   is fine at tens of specs. With hundreds, it should lint just the one file.
+
+## 2026-12-04 — The multi-repo plugin
+
+### What I did
+- **Reviewed the framework for multi-repo work.** It already records each
+  solution's repo and local path, carries them into the digest, refuses a build
+  whose repo is not checked out, and orders items across solutions with
+  `depends-on`. Nothing helped anyone answer those questions, and nothing asked
+  Product's project-level questions in conversation.
+- **A procedure, `template/ai-only/procedures/repos.md`,** within a token budget
+  of 825. It offers the sections first: technical always, with the Product brief,
+  QA setup, both or neither. It asks who is answering and only asks each section
+  of its owner. Questions go one at a time, answered by letter, in the order
+  Product, technical, QA. It drafts into `platforms`, `repo-structure`,
+  `solutions` and (if asked) Part 1, writes QA's choices above the table in
+  `qa/regression.md`, and creates each missing solution folder with a blank
+  `application-spec.json`. Technical only, with a blank brief, it still drafts
+  one: Part 1 holds only what the person said, and the Product questions are
+  offered at the end. It never edits a `filled` brief, signs, or creates a repo.
+- **A Claude Code plugin, `plugins/multi-repo/`,** with one command,
+  `/multi-repo:setup`, which points at the procedure, and a marketplace at
+  `.claude-plugin/marketplace.json`.
+- **`emit-guardrails.md` can write into a solution's repo,** with paths written
+  from that repo, so the procedure's closing pointer is true.
+- **Tests:** plugin commands now count as pointers everywhere commands and
+  skills do (front matter, procedure exists, paths exist, no orphan procedure,
+  pointer size), and a new test fails when a plugin folder is missing from the
+  marketplace, a listing has no folder, or a manifest's name disagrees. Each was
+  broken by hand and seen to fail. `npm test`: 172 pass. `npm run check`: 4
+  passed.
+- **Docs:** `INSTALL.md` (installing the plugin), `HOW-TO-USE.md` (setup step 1),
+  `AGENTS.md`'s folder table, and the procedures README's table and reasons. The
+  starter `AGENTS.md` lists the procedure; its header comment was shortened to
+  stay within its budget.
+
+### What I could not do  (and what you would need to tell me)
+- **The plugin is not tested in a real Claude Code install.** The tests prove
+  the wiring and the manifest fields; whether `/plugin install` accepts it needs
+  someone to run the three commands in `INSTALL.md`.
+- **The procedure is not tested with a real conversation,** as with every
+  procedure (`tools/QA.md` says how by hand).
+- **Other agents get no `/setup` command.** You chose a Claude Code plugin; the
+  procedure is in the starter `AGENTS.md` table, so any agent can still be
+  pointed at it.
+
+### Debt I left behind
+- **QA's automated tests live in each solution's own repo, where the building
+  agent can read them.** That is how `/qa` works today, not only this plugin. The
+  procedure offers a separate tests repo first, but `/qa` and `/pipeline` don't
+  know about one yet, so its tests would not run in any pipeline automatically.
+
+- **A separate tests repo is not a solution type.** It is recorded in
+  `repo-structure` and in QA's block, not in `solutions`, because the brief was
+  not to change. Making it a real solution (with its own pipeline) is a template
+  change.
+
+- **The guard hook does not run in a solution's own repo.** `/emit-guardrails`
+  can now put the written rules there; the enforcement stays in the planning
+  project's `.claude/settings.json`.
+
+- **The procedure overlaps `/product` and `/draft`.** Users, the commercial
+  reason and the drafted markers are asked or written in three places. If a
+  fourth appears, those parts should move into one shared step.
+
+- **The procedure is at 812 of its 825-token budget.** Another question means
+  splitting the Product or QA section into its own procedure.
+
+## 2026-12-04 — The multi-repo plugin: "all of them" can answer
+
+### What I did
+- `repos.md` now offers "all of them" when it asks who is answering, alongside
+  Product, Developer and QA. That person owns every section, so every question
+  is asked of them rather than listed for somebody else. The reason is in the
+  procedures README. The procedure is at 823 of its 825-token budget.
+
+### What I could not do  (and what you would need to tell me)
+- Nothing outstanding. The change is a procedure's wording, so no test can show
+  an agent honouring it; `npm test` proves the budget and the wiring.
+
+### Debt I left behind
+- **The procedure has 2 tokens of budget left.** The next question added to it
+  means moving the Product or QA section into its own procedure first.
+
+## 2026-12-04 — Questions that look like questions
+
+### What I did
+- **A shared `ai-only/procedures/asking.md`** says how every procedure asks a
+  person something. Each question is a "Your turn" card, last in the message,
+  with no preamble. Choices use the tool's own question prompt where there is one
+  (AskUserQuestion in Claude Code), or a lettered list. Free-text answers go in
+  an editor: the AI links the file, the person writes under each heading, saves
+  and says "done", and what they wrote stays unmarked because it is theirs.
+- **`repos.md`, `product.md` and `draft.md` point at it** instead of each
+  describing its own question format. `draft.md`'s worked example moved into a
+  sentence.
+- **Tests:** a procedure is reachable if a pointer names it or a reachable
+  procedure links it, so a shared part used only by orphaned procedures still
+  fails. The starter `AGENTS.md` lists only entry points; the procedures README
+  lists everything. `asking.md` has a budget of 350; `draft.md`'s came down to
+  700 and `repos.md`'s to 820.
+- **Docs:** the reasons in the procedures README, and `HOW-TO-USE.md`.
+
+### What I could not do  (and what you would need to tell me)
+- **I can't show it in a live run.** The card and the editor hand-off are
+  instructions; whether an agent follows them is checked by running
+  `/multi-repo:setup` (`tools/QA.md` says how by hand).
+- **No editor is opened for the person.** A procedure can only link the file;
+  how a click on it behaves depends on the app (the Claude desktop app opens it
+  in its file pane, a terminal shows the path).
+
+### Debt I left behind
+- **Following a questioning procedure now reads one more file.** `asking.md` is
+  about 337 tokens, so `/product` reads about 740 instead of 411 and `/draft`
+  about 1,016 instead of 740. That buys one shared format; if it matters, the
+  card could move into the AGENTS.md starter, which is read anyway.
+
+- **The person's own answers are unmarked, so nothing shows which answers were
+  typed in the editor and which came from chat.** That is deliberate (both are
+  the person's), but `/translate` cannot tell the editor answers were never
+  reviewed by a second person either.
+
+## 2026-12-04 — A big box in the chat, not a trip to a file
+
+### What I did
+- **`asking.md` is simpler.** One question at a time, and nothing in the message
+  but the question. A free-text question is a form in the chat (the Claude app's
+  inline form) holding only the question and one large text box, with a short
+  example as its placeholder. Tools without forms get a three-line "Your turn"
+  card. Choices are unchanged: the tool's question prompt, or a lettered list.
+- **The editor hand-off is gone.** Asking people to open the brief, write under
+  headings and say "done" was more work than the question it replaced. `repos.md`
+  and `product.md` no longer mention it, and answers are `> drafted` as before,
+  because the AI writes them into the file.
+- **Budgets came down:** `asking.md` 350 → 275 (it is ~260), `repos.md` 820 → 800.
+- **Docs:** the reasons in the procedures README, and `HOW-TO-USE.md`.
+
+### What I could not do  (and what you would need to tell me)
+- **Only the Claude desktop app has the inline form.** The Claude Code CLI and
+  other agents fall back to the card in chat, where the box is the normal
+  message box.
+- **Not seen in a live `/multi-repo:setup` run yet.** I showed a preview of the
+  form in this session; whether a fresh session uses it is for a real run.
+
+### Debt I left behind
+- **The procedure names one app's widget in prose ("the inline form widget").**
+  If the app renames it, the agent falls back to the card, which still works but
+  loses the big box. Nothing tests for it, because nothing can without the app.
+
+- **The previous round's debt about unmarked editor answers no longer applies:**
+  every answer is written by the AI and marked `> drafted`.
+
+## 2026-12-04 — Ask once, then move on
+
+### What I did
+- **In a real run the question appeared twice,** in the form and again in the
+  chat text around it. `asking.md` now says each question is asked once, the
+  form is the whole message with no text before or after it, and the next
+  question follows an answer straight away with no acknowledgement. Trimmed to
+  stay within its 275-token budget (~274).
+
+### What I could not do  (and what you would need to tell me)
+- **This is an instruction, so only a fresh run shows whether the agent keeps
+  to it.** The app's own guidance tells agents to put explanation in text beside
+  a form, which is likely why it wrote the question twice; the procedure now says
+  otherwise in plain words.
+
+### Debt I left behind
+- **`asking.md` is at 274 of 275 tokens.** Any further rule about asking means
+  cutting a word elsewhere in it first.
+
+## 2026-12-04 — Fewer permission prompts during setup
+
+### What I did
+- **`/multi-repo:setup` pre-approves what it needs, for as long as it runs**
+  (`allowed-tools` in the command's front matter): reading the project, the chat
+  form tools, and writes to the three files its procedure fills in,
+  `Project_brief.md`, `qa/regression.md` and `*/application-spec.json`. Nothing
+  else is pre-approved: no shell, no other files. The guard hook still runs on
+  every write, so an AI sign-off or a secret is refused as before.
+- **A test keeps it that narrow.** It fails on a bare `Edit`/`Write`/`Bash`, on
+  any shell command, and on a pre-approved write to a file the procedure never
+  names. Each was tried by hand and failed. `npm test` passes.
+- **`INSTALL.md`** says what it pre-approves.
+
+### What I could not do  (and what you would need to tell me)
+- **The setup session's transcript doesn't record which tools prompted,** so
+  the list comes from what the procedure does, not from the prompts you saw. If
+  something still asks, tell me which tool and I'll add it, if the procedure
+  names it.
+- **Not confirmed in a live run yet.**
+
+### Debt I left behind
+- **The rules use Claude Code's path patterns,** relative to the folder the
+  session opened in. Opened anywhere but the project root, the writes would ask
+  again (safe, but the prompts return).
+
+- **Only the plugin's command has this.** `/product` and `/draft` in
+  `.claude/commands/` still ask for each write.
+
+## 2026-12-04 — A button to start the setup
+
+### What I did
+- **A "Start setup" button above the prompt box,** part of the `multi-repo`
+  plugin itself (`hooks/register.tsx`), so everyone who installs the plugin gets
+  it. It shows only in a project that has `ai-only/procedures/repos.md` and a
+  brief that is `blank` or `drafted`, and not while a turn runs. Pressing it
+  runs `/multi-repo:setup`; "Not now" hides it for the session.
+- **Five tests in `hooks/register.test.tsx`,** run by `claude plugin test`:
+  shown and runs the command, "Not now" runs nothing, and no button for a filled
+  brief, a project without the framework, or a running turn. Making it ignore the
+  brief's status failed the filled-brief test. `claude plugin validate` passes.
+- **`INSTALL.md`** mentions the button.
+
+### What I could not do  (and what you would need to tell me)
+- **These tests don't run in `npm test` or CI.** They need Claude Code 2.1.321
+  (the version inside the desktop app); the `claude` on this machine's PATH is
+  2.1.261 and wrongly fails the plugin's checks, including on Claude Code's own
+  example. CI has no Claude Code at all.
+- **Not seen in the app yet.** The tests draw the button on the terminal and
+  desktop surfaces; how it looks there is for a real session.
+
+### Debt I left behind
+- **The plugin's tests sit outside the repository's checks.** A change to the
+  button can break it with `npm test` still green. Running `claude plugin test`
+  in CI needs Claude Code installed there, at a version that supports mods.
+
+- **The button only appears in Claude Code builds that load mods** (the desktop
+  app's 2.1.321 does). Older builds ignore it and the command works as before.
+
+- **The plugin has no version.** Claude Code uses the commit, which is what
+  `claude plugin update` already relies on; a published release would want one.
+
+## 2026-12-04 — Back to Claude Code's own question panel
+
+### What I did
+- **The chat form didn't work in use:** typing in its box filled the prompt bar
+  instead of answering. `asking.md` now asks every question in the tool's own
+  question prompt (AskUserQuestion in Claude Code), one per prompt, with no text
+  beside it. A free-text question carries a short example and offers only "Skip
+  for now" and "Not decided yet"; the answer is typed in the prompt's own box. A
+  made-up answer is never an option. A skipped answer stays empty.
+- **The plugin pre-approves `AskUserQuestion`** in place of the form tools, which
+  it no longer uses.
+- **Budget:** `asking.md` 275 → 255 (it is ~252).
+- **Docs:** the reasons in the procedures README, `HOW-TO-USE.md`, `INSTALL.md`.
+
+### What I could not do  (and what you would need to tell me)
+- **The panel's typed-answer box can't be made larger from a plugin.** Its size
+  is the app's. A plugin could catch free-text questions and draw its own larger
+  box instead; that is a separate piece of work, not done here.
+
+### Debt I left behind
+- **A paragraph-length answer goes in a small box.** The panel suits short
+  answers; purpose, users and deliverables can be longer than it shows at once.
+
+## 2026-12-04 — An 8-line answer box for free-text questions
+
+### What I did
+- **The question panel's own text box can't be resized from a plugin,** so the
+  `multi-repo` plugin now has its own. It registers an `answer_box` tool. When
+  the AI calls it with a question and an example, the question shows above the
+  prompt box with an 8-line text box (the example greyed in it), **Send** and
+  **Skip for now**. Send hands the typed text back as the person's next message,
+  so nothing waits on a person inside a hook; the AI ends its turn after asking.
+  An empty Send says "Type an answer first, or skip it." and sends nothing. The
+  Start setup button gives way while a question is showing.
+- **`asking.md`:** free-text questions use an answer box tool when there is one,
+  the question panel otherwise. Choices stay in the panel. ~253 of 255 tokens.
+- **The plugin pre-approves `mcp__multi-repo__answer_box`.**
+- **Four more plugin tests (nine in all):** the question and an 8-line box show
+  on both surfaces, Send sends exactly what was typed (newlines kept), an empty
+  Send sends nothing, Skip sends "Skip for now", and a call with no question is
+  refused. Shrinking the box to one line failed the size test.
+- **Docs:** the reasons in the procedures README, `HOW-TO-USE.md`, `INSTALL.md`.
+
+### What I could not do  (and what you would need to tell me)
+- **Not seen in the app yet.** The tests drive the box as the engine draws it;
+  whether typing in it feels right in the desktop app is for a real session.
+- **I couldn't make the question panel itself bigger.** A plugin can redraw it,
+  but a test cannot see the app's own dialog, so I could not prove a change.
+
+### Debt I left behind
+- **A typed answer is held in session state as it is typed.** It survives a
+  plugin reload, and is cleared on Send or Skip; a session that ends with a
+  question open leaves nothing behind, but nor does it keep the draft.
+
+- **The AI has to end its turn after asking.** The tool's result says so; if a
+  model keeps talking instead, the box still works, but the conversation reads
+  oddly until the answer arrives.
+
+- **The plugin's tests still sit outside `npm test` and CI** (see the earlier
+  round).
+
+## 2026-12-04 — Send and Skip centred and spaced out
+
+### What I did
+- The answer box's **Send** and **Skip for now** now sit centred under the box,
+  with the widest gap the app offers (`xl`) between them and a little space
+  above. A plugin test checks the row is centred with that gap; left-aligning it
+  failed the test.
+
+### What I could not do  (and what you would need to tell me)
+- **How wide `xl` looks is the app's to decide.** If it still reads as too close,
+  the next step is fixed-width buttons or a spacer, which is a guess until seen.
+
+### Debt I left behind
+- None new. The plugin's tests still sit outside `npm test` and CI.
+
+## 2026-12-04 — Enter starts a new line in the answer box
+
+### What I did
+- In the answer box, **Enter now adds a new line** and keeps the text; only the
+  **Send** button sends. The hint beside the box reads "new line" instead of
+  "submit". A plugin test types a line, presses Enter, and checks nothing was
+  sent and the box holds the line plus a new one; Send then sends both lines.
+  Making Enter send again failed that test. Ten plugin tests pass.
+- **Docs:** `INSTALL.md` and `HOW-TO-USE.md` say so.
+
+### What I could not do  (and what you would need to tell me)
+- **The app makes Enter the box's submit key, and that can't be switched off.**
+  The plugin answers it with a new line **at the end** of the text. Pressing
+  Enter in the middle of a paragraph still adds the line at the end; the prompt
+  box's own new-line key (usually Shift+Enter) puts one where the cursor is.
+
+### Debt I left behind
+- **Enter mid-text adds its line at the end, not at the cursor.** The plugin is
+  told the text, not where the cursor is, so it cannot do better.
+
+## 2026-12-04 — Shift+Enter for a new line; Enter does nothing
+
+### What I did
+- **Undid Enter-adds-a-new-line.** In use, the line was added but the cursor
+  stayed where it was, and the "new line" label beside the box read as a button.
+  Now Enter neither sends nor changes the text, the label beside the box is
+  empty, and a dim line under the box says "Shift+Enter for a new line": the
+  box's own new-line key, which moves the cursor with it. Only Send sends.
+- **Test:** Enter leaves the text exactly as typed and sends nothing; the label
+  is empty; the Shift+Enter hint shows. Making Enter change the text failed it.
+  Ten plugin tests pass.
+- **Docs:** `INSTALL.md` and `HOW-TO-USE.md`.
+
+### What I could not do  (and what you would need to tell me)
+- **Whether an empty label hides the Enter hint in the app.** The test proves
+  the label is empty; if the app still draws something beside the box, tell me
+  what it shows.
+- **That Shift+Enter is the new-line key in every app.** It is in the Claude
+  desktop app's prompt box, which the box follows; a terminal may use another.
+
+### Debt I left behind
+- The previous round's debt (Enter adds its line at the end) no longer applies:
+  Enter adds nothing.
+
+## 2026-12-05 — The answer box stops shaking; the Enter label stays
+
+### What I did
+- **The box no longer shakes while typing.** Every keystroke saved the text, and
+  the drawing read that text back into the field, so each key redrew the whole
+  box. The field now keeps what is typed itself; the saved text is read only
+  when Send is pressed, and the "type an answer first" warning is cleared only
+  when it is showing.
+- **Removed `submitLabel=""`.** It did nothing: the app draws its own default
+  label beside a focused field when the label is empty.
+- **Test:** the field is never handed its text, before or after typing, and Send
+  still sends what was typed. Handing the field its text again failed it.
+  Eleven plugin tests pass; `npm test` passes 173.
+
+### What I could not do  (and what you would need to tell me)
+- **Remove the button beside the box.** Claude Code always draws a label for
+  Enter beside a focused text field (`submit` unless the plugin names another),
+  and has no setting to hide it. What it says is the choice left: tell me
+  whether Enter should send (the label then says "send"), or keep doing
+  nothing with the label as it is.
+
+### Debt I left behind
+- **The plugin's test file has type warnings under Claude Code 2.1.337.**
+  `claude plugin validate` reports 16 TypeScript complaints in
+  `register.test.tsx` (mock return types, mount props); the tests run and pass,
+  and the module itself is clean. 15 were there before this round.

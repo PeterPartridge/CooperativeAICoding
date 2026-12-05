@@ -39,6 +39,9 @@ Prefer `AGENTS.md`. Emit native files only for file-scoped rules. Kiro's
 foundation files: purpose and deliverable → `product.md`; solutions and the
 floor → `tech.md`; house rules and reuse → `structure.md`.
 
+Into a solution's repo (given its local path): its `AGENTS.md`, every path
+written from that repo.
+
 ## Safety
 
 Start every emitted file with:
