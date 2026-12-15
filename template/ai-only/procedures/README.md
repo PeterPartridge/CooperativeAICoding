@@ -15,6 +15,10 @@ follow it.**
 | decide on the debt builds declared | [`debt.md`](debt.md) |
 | help QA: automate tests, write scripts, run the regression suite | [`qa.md`](qa.md) |
 | set up a solution's pipeline and infrastructure | [`pipeline.md`](pipeline.md) |
+| set up an application that spans several repositories | [`repos.md`](repos.md) |
+
+Shared by every procedure that asks a person questions, and run by none on its
+own: [`asking.md`](asking.md).
 | write the rules out for another AI tool | [`emit-guardrails.md`](emit-guardrails.md) |
 
 ## Why they live here and not in a tool's folder
@@ -30,6 +34,7 @@ than a copy of it:
 | Tool | What it has |
 |---|---|
 | Claude Code | `.claude/skills/<name>/SKILL.md` — the trigger description, then "read this file and follow it" |
+| Claude Code plugins | `plugins/<plugin>/commands/<name>.md` in the framework's own repository, installed from its marketplace — the same kind of pointer |
 | Any agent reading `AGENTS.md` | the table above, in `AGENTS.md` at the repo root |
 | Cursor, Kiro, Copilot | the same table in their native format, written by `emit-guardrails.md` |
 
@@ -199,6 +204,50 @@ token budget per procedure; it may only come down.
   field that decides when a build stops.
 - **Five questions, multiple choice.** People do not read long question lists. A
   person picking `b` has answered; a person facing a blank box has a task.
+
+### asking
+
+- **One way to ask, shared.** `/product`, `/draft` and the multi-repo setup all
+  ask people questions. Three copies of how to ask is the point where the house
+  rule moves it into one place, and people see the same thing every time.
+- **Only the question.** A question buried after a paragraph of reasons reads
+  as more explanation, and people miss that it is their turn.
+- **Clickable choices where the tool has them.** Picking an option is an answer
+  already; the letter list is the fallback for tools without a question prompt.
+- **A big box for free text, from the plugin.** Sending people to a file to
+  write was more work than the question; a form the AI drew in the chat fed the
+  prompt bar instead of answering; the question panel's own box is small. The
+  multi-repo plugin's `answer_box` is tested code: 8 lines above the prompt box,
+  and Send arrives as the person's next message. Without it, the question panel.
+- **No made-up options.** A free-text question's options are only ways not to
+  answer yet. An invented purpose offered as an option is a guess a click turns
+  into the brief.
+
+### repos
+
+- **A plugin, pointing here.** It ships as the `multi-repo` Claude Code plugin
+  (`/multi-repo:setup`), but the procedure lives in this folder like every
+  other, so `init` and `update` deliver it and any agent can be pointed at it.
+- **Technical always; Product and QA offered.** The repo split is why it runs.
+  Product's and QA's sections are each person's to answer, so it asks who is
+  answering and leaves another owner's questions listed, never answered for them.
+  "All of them" is an answer: on a small team one person owns every section.
+- **Product first, then technical, then QA.** How the code splits follows from
+  who uses it, and where QA's tests live follows from the split.
+- **Only the existing questions.** The split, the calls between solutions and
+  shared code go in `repo-structure`, which is free text, rather than new brief
+  questions every project would receive.
+- **Technical only still drafts a brief,** but Part 1 holds only what the person
+  said. Users and deliverables nobody named stay empty: the first deliverable
+  decides where every build stops, and a guess there is the most expensive kind.
+- **Tests that span repos are QA's call, written down early.** Tests in a
+  solution's own repo are visible to the agent building in it; a separate tests
+  repo keeps them out of sight.
+- **No repositories created.** Creating, cloning or pushing a repository is
+  outward-facing; it lists what is missing for a person instead.
+- **Guardrails per repo.** An agent opened in a solution's repo reads that
+  repo's `AGENTS.md`, not the planning project's, so it ends by pointing at
+  `/emit-guardrails` for each local path.
 
 ### emit-guardrails
 

@@ -41,14 +41,33 @@ const skillDirs = (await fs.readdir(path.join(repo, ".claude/skills"), { withFil
   .filter((e) => e.isDirectory())
   .map((e) => e.name);
 
+// **The Claude Code plugins in `plugins/` carry commands too,** and each is a
+// pointer at a procedure like any other. Left out of the lists below, a plugin
+// command could name a procedure that does not exist, or grow into a copy of
+// one, and every test here would still pass.
+const pluginDirs = (await fs.readdir(path.join(repo, "plugins"), { withFileTypes: true }))
+  .filter((e) => e.isDirectory())
+  .map((e) => e.name);
+const pluginCommands = [];
+for (const plugin of pluginDirs) {
+  const dir = `plugins/${plugin}/commands`;
+  if (!(await exists(dir))) continue;
+  for (const f of await fs.readdir(path.join(repo, dir))) if (f.endsWith(".md")) pluginCommands.push(`${dir}/${f}`);
+}
+const pointerFiles = [
+  ...commandFiles.map((f) => `.claude/commands/${f}`),
+  ...skillDirs.map((d) => `.claude/skills/${d}/SKILL.md`),
+  ...pluginCommands,
+];
+
 test("there are commands and skills to check", () => {
   assert.ok(commandFiles.length >= 5, `found only ${commandFiles.length} commands`);
   assert.ok(skillDirs.length >= 3, `found only ${skillDirs.length} skills`);
 });
 
-for (const file of commandFiles) {
-  test(`/${file.replace(/\.md$/, "")} is a usable command`, async () => {
-    const body = await read(`.claude/commands/${file}`);
+for (const file of [...commandFiles.map((f) => `.claude/commands/${f}`), ...pluginCommands]) {
+  test(`${file} is a usable command`, async () => {
+    const body = await read(file);
     assert.match(body, /^---\n[\s\S]*?\n---\n/, "no front matter");
     assert.match(body, /\ndescription: \S/, "no description — the command list would show it blank");
   });
@@ -72,12 +91,8 @@ for (const dir of skillDirs) {
 // which is the path a project uses and which the rooted-path test below skips
 // by design.
 test("every procedure a command or skill asks for exists", async () => {
-  const sources = [
-    ...commandFiles.map((f) => `.claude/commands/${f}`),
-    ...skillDirs.map((d) => `.claude/skills/${d}/SKILL.md`),
-  ];
   let checked = 0;
-  for (const source of sources) {
+  for (const source of pointerFiles) {
     const body = await read(source);
     for (const [, name] of body.matchAll(/ai-only\/procedures\/([a-z-]+\.md)/g)) {
       checked++;
@@ -98,12 +113,8 @@ test("every procedure a command or skill asks for exists", async () => {
 const ROOTED = /^(template|tools|bin|site|application|example|\.claude)\//;
 
 test("every repository path the commands and skills name is really there", async () => {
-  const sources = [
-    ...commandFiles.map((f) => `.claude/commands/${f}`),
-    ...skillDirs.map((d) => `.claude/skills/${d}/SKILL.md`),
-  ];
   const missing = [];
-  for (const source of sources) {
+  for (const source of pointerFiles) {
     const body = await read(source);
     for (const [, cited] of body.matchAll(/`([^`\s]+\/[^`\s]*)`/g)) {
       const clean = cited.replace(/[.,;:)]+$/, "");
@@ -127,13 +138,23 @@ test("every repository path the commands and skills name is really there", async
 const procedureFiles = (await fs.readdir(path.join(repo, "template/ai-only/procedures")))
   .filter((f) => f.endsWith(".md") && f !== "README.md");
 
-test("every procedure is reachable from a command or a skill", async () => {
-  const pointers = [
-    ...commandFiles.map((f) => `.claude/commands/${f}`),
-    ...skillDirs.map((d) => `.claude/skills/${d}/SKILL.md`),
-  ];
-  const allText = (await Promise.all(pointers.map(read))).join("\n");
-  const orphans = procedureFiles.filter((f) => !allText.includes(`procedures/${f}`));
+// **A shared part is reachable through the procedures that use it.** How to
+// ask a person a question (`asking.md`) is used by several procedures and run
+// by no command, so "reachable" means: named by a pointer, or by a procedure
+// that is itself reachable. A part only unreachable procedures use is still an
+// orphan.
+const procedureNames = (text) => new Set([...text.matchAll(/(?:procedures\/|\]\()([a-z-]+\.md)/g)].map((m) => m[1]));
+const pointerText = (await Promise.all(pointerFiles.map(read))).join("\n");
+const entryPoints = [...procedureNames(pointerText)].filter((f) => procedureFiles.includes(f));
+const reachable = new Set(entryPoints);
+for (const queue = [...entryPoints]; queue.length > 0; ) {
+  for (const f of procedureNames(await read(`template/ai-only/procedures/${queue.shift()}`))) {
+    if (procedureFiles.includes(f) && !reachable.has(f)) reachable.add(f), queue.push(f);
+  }
+}
+
+test("every procedure is reachable from a command or a skill", () => {
+  const orphans = procedureFiles.filter((f) => !reachable.has(f));
   assert.deepEqual(orphans, [], "procedures nothing points at — unreachable from any tool");
 });
 
@@ -146,10 +167,7 @@ const POINTER_MAX = 2048;
 
 test("a skill or command stays a pointer, not a second copy of its procedure", async () => {
   const fat = [];
-  for (const source of [
-    ...commandFiles.map((f) => `.claude/commands/${f}`),
-    ...skillDirs.map((d) => `.claude/skills/${d}/SKILL.md`),
-  ]) {
+  for (const source of pointerFiles) {
     const body = await read(source);
     if (!/procedures\/[a-z-]+\.md/.test(body)) continue;
     if (body.length > POINTER_MAX) fat.push(`${source} (${body.length} B)`);
@@ -167,14 +185,16 @@ test("a skill or command stays a pointer, not a second copy of its procedure", a
 const TOKEN_BUDGET = {
   "template/AGENTS.template.md": 850,
   "template/ai-only/2-ai-system.template.md": 650,
+  "template/ai-only/procedures/asking.md": 255,
   "template/ai-only/procedures/build.md": 675,
   "template/ai-only/procedures/debt.md": 500,
-  "template/ai-only/procedures/draft.md": 750,
+  "template/ai-only/procedures/draft.md": 700,
   "template/ai-only/procedures/emit-guardrails.md": 825,
   "template/ai-only/procedures/new-item.md": 450,
   "template/ai-only/procedures/pipeline.md": 500,
   "template/ai-only/procedures/product.md": 525,
   "template/ai-only/procedures/qa.md": 500,
+  "template/ai-only/procedures/repos.md": 800,
   "template/ai-only/procedures/translate.md": 600,
   "template/ai-only/procedures/verify.md": 525,
 };
@@ -190,6 +210,52 @@ test("what the AI reads to follow a procedure stays within its token budget", as
     if (tokens > ceiling) over.push(`${file}: ~${tokens} tokens, budget ${ceiling}`);
   }
   assert.deepEqual(over, [], "move the explanation to procedures/README.md rather than raising the budget");
+});
+
+// **A plugin is only installable if the marketplace names it, and only
+// invocable if its manifest's name is the one people type.** Claude Code
+// installs `<plugin>@<marketplace>` and namespaces its commands
+// `/<plugin>:<command>`, so a folder the marketplace does not list, a source
+// that points nowhere, or a manifest whose name disagrees with the listing is
+// a plugin nobody can reach — and nothing else would say so.
+test("every plugin is listed in the marketplace, and every listing is a real plugin", async () => {
+  const market = JSON.parse(await read(".claude-plugin/marketplace.json"));
+  assert.ok(market.name && market.owner?.name, "the marketplace needs a name and an owner");
+  assert.ok(pluginDirs.length >= 1 && pluginCommands.length >= 1, "no plugin commands found — the walk stopped finding them");
+  const listed = new Map(market.plugins.map((p) => [p.name, p]));
+  for (const dir of pluginDirs) {
+    const entry = listed.get(dir);
+    assert.ok(entry, `plugins/${dir} is not listed in .claude-plugin/marketplace.json, so it cannot be installed`);
+    assert.equal(path.posix.normalize(entry.source), `plugins/${dir}`, `${dir}'s marketplace source points elsewhere`);
+    assert.ok(entry.description, `${dir} has no description in the marketplace`);
+    const manifest = JSON.parse(await read(`plugins/${dir}/.claude-plugin/plugin.json`));
+    assert.equal(manifest.name, dir, "a plugin's manifest name must match its folder and listing");
+    assert.ok(manifest.description, `${dir}'s manifest has no description`);
+  }
+  assert.deepEqual([...listed.keys()].filter((n) => !pluginDirs.includes(n)), [], "listed plugins with no folder");
+});
+
+// **A plugin command's pre-approved tools stay as narrow as its procedure.**
+// `allowed-tools` lets a command write without asking, so it is where a
+// permission quietly widens: a bare `Edit` or `Bash` would let the command
+// write anything. Every write it pre-approves must name a file its procedure
+// writes; the guard hook still checks each write's content.
+test("a plugin command pre-approves only writes to files its procedure names", async () => {
+  let checked = 0;
+  for (const file of pluginCommands) {
+    const body = await read(file);
+    const line = body.match(/\nallowed-tools: (.+)\n/)?.[1];
+    if (!line) continue;
+    const procedure = await read(`template/ai-only/procedures/${body.match(/procedures\/([a-z-]+\.md)/)[1]}`);
+    for (const tool of line.split(",").map((t) => t.trim())) {
+      checked++;
+      assert.ok(!/^(Edit|Write|MultiEdit|NotebookEdit|Bash)$/.test(tool), `${file} pre-approves ${tool} for every path`);
+      const m = tool.match(/^(?:Edit|Write)\((.+)\)$/);
+      if (m) assert.ok(procedure.includes(path.posix.basename(m[1])), `${file} pre-approves writing ${m[1]}, which its procedure never names`);
+      assert.ok(!/^Bash/.test(tool), `${file} pre-approves shell commands`);
+    }
+  }
+  assert.ok(checked >= 1, "no pre-approved tools found — the check read nothing");
 });
 
 test("the documentation lists exactly the commands that ship", async () => {
@@ -637,7 +703,10 @@ test("the starter AGENTS.md and procedures/README.md each list every procedure",
   const readme = await read("template/ai-only/procedures/README.md");
   const missing = [];
   for (const p of procedureFiles) {
-    if (!agents.includes(`ai-only/procedures/${p}`)) missing.push(`AGENTS.template.md lacks ${p}`);
+    // The starter's table is "when the request is → follow". A shared part is
+    // never a request, so it is listed only where people read the reasons.
+    const entry = entryPoints.includes(p);
+    if (entry && !agents.includes(`ai-only/procedures/${p}`)) missing.push(`AGENTS.template.md lacks ${p}`);
     if (!readme.includes(`(${p})`)) missing.push(`procedures/README.md lacks ${p}`);
   }
   assert.deepEqual(missing, []);

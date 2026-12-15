@@ -1,0 +1,8 @@
+{
+  "name": "multi-repo",
+  "description": "Set up a CooperativeAICoding application that spans several repositories: structured multiple-choice questions for the technical split, with an optional Product brief and QA setup, drafted for people to accept.",
+  "author": { "name": "Peter Partridge" },
+  "homepage": "https://github.com/PeterPartridge/CooperativeAICoding",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}
